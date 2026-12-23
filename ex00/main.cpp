@@ -5,10 +5,9 @@ int main(int argc, char **argv)
 {
     if (argc != 2)
     {
-        std::cout << "Provide the input.txt file. Only 1 argument accepted" << std::endl;
+        std::cerr << "Error: could not open file." << std::endl;
         return (1);
     }
-
     BitcoinExchange d;
 
     try

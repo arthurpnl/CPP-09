@@ -3,6 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include <cctype>
+#include <iomanip>
 
 BitcoinExchange::BitcoinExchange()
 {
@@ -23,7 +24,7 @@ BitcoinExchange::~BitcoinExchange()
 {
 }
 
-void BitcoinExchange::loadDatabase(const std::string file_name)
+void BitcoinExchange::loadDatabase(const std::string &file_name)
 {
     std::ifstream dbFile(file_name.c_str());
 
@@ -35,11 +36,11 @@ void BitcoinExchange::loadDatabase(const std::string file_name)
         addDatabaseLine(line, line.find(','));
 }
 
-void BitcoinExchange::addDatabaseLine(std::string line, size_t coma_pos)
+void BitcoinExchange::addDatabaseLine(const std::string &line, size_t coma_pos)
 {
     std::string date;
     std::string price;
-    float btc_price;
+    double btc_price;
 
 
     date = line.substr(0, coma_pos);
@@ -51,7 +52,7 @@ void BitcoinExchange::addDatabaseLine(std::string line, size_t coma_pos)
         throw BadDbLine();
 }
 
-void BitcoinExchange::processInputFile(std::string file_name)
+void BitcoinExchange::processInputFile(const std::string &file_name)
 {
     std::ifstream inputFile(file_name.c_str());
 
@@ -61,7 +62,6 @@ void BitcoinExchange::processInputFile(std::string file_name)
     std::getline(inputFile, line);
     while(std::getline(inputFile, line))
         evaluateInputLine(line, line.find(" | "));
-    
 }
 
 static bool validateMaxDay(int year, int month, int day)
@@ -80,7 +80,7 @@ static bool validateMaxDay(int year, int month, int day)
     return (day <= maxDay);
 }
 
-static bool isValidDate(std::string date)
+static bool isValidDate(const std::string &date)
 {
     size_t i = 0;
     if (date.length() != 10 || date[4] != '-'  || date[7] != '-')
@@ -105,7 +105,7 @@ static bool isValidDate(std::string date)
     return true;
 }
 
-static bool isValidValue(std::string &value, float &result, std::string &line)
+static bool isValidValue(const std::string &value, double &result, const std::string &line)
 {
     std::istringstream flux(value);
 
@@ -121,17 +121,17 @@ static bool isValidValue(std::string &value, float &result, std::string &line)
     }
     if (result > 1000)
     {
-        std::cerr << "Error: too large number." << std::endl;
+        std::cerr << "Error: too large a number." << std::endl;
         return false;
     }
     return true;
 }
 
-void BitcoinExchange::evaluateInputLine(std::string line, size_t l_pos)
+void BitcoinExchange::evaluateInputLine(const std::string &line, size_t l_pos)
 {
     std::string date;
     std::string value;
-    float v;
+    double v;
 
     if (l_pos == std::string::npos)
     {
@@ -148,22 +148,32 @@ void BitcoinExchange::evaluateInputLine(std::string line, size_t l_pos)
     }
     if(!isValidValue(value, v, line))
         return ;
-    std::cout << v << std::endl;
+    findPriceNPrint(date, v, line);
 }
 
+void BitcoinExchange::findPriceNPrint(const std::string &date, const double v, const std::string &line) const
+{
+    std::map<std::string, double>::const_iterator it = _database.lower_bound(date);
 
+    if (!(it != _database.end() && it->first == date))
+    {
+        if ( it == _database.begin())
+        {
+            std::cerr << "Error: bad input => " << line << std::endl;
+            return ;
+        }
+        --it;
+    }
+    double current = v * it->second;
+    std::cout << std::setprecision(10) << date << " => " << v << " = " << current << std::endl;
+}
 
 const char *BitcoinExchange::BadDbLine::what() const throw()
 {
-    return ("Error: bad database line");
+    return ("Error: bad database line.");
 }
 
 const char *BitcoinExchange::CouldntOpenFile::what() const throw()
 {
     return ("Error: could not open file.");
-}
-
-const char *BitcoinExchange::BadInput::what() const throw()
-{
-    return ("Error: bad input: // ligne ici ");
 }

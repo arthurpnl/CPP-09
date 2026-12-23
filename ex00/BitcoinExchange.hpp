@@ -8,28 +8,23 @@
 class BitcoinExchange
 {
     private:
-        std::map<std::string, float> _database;
-        void addDatabaseLine(std::string line, size_t coma_pos);
-        void evaluateInputLine(std::string line, size_t l_pos);
+        std::map<std::string, double> _database;
+        void addDatabaseLine(const std::string &line, size_t coma_pos);
+        void evaluateInputLine(const std::string &line, size_t l_pos);
+        void findPriceNPrint(const std::string &date, const double v, const std::string &line) const;
     public:
         BitcoinExchange();
         BitcoinExchange(const BitcoinExchange &other);
         BitcoinExchange &operator=(const BitcoinExchange &other);
         ~BitcoinExchange();
-        void loadDatabase(const std::string file_name);
-        void printDatabase() const;
-        void processInputFile(std::string file_name);
+        void loadDatabase(const std::string &file_name);
+        void processInputFile(const std::string &file_name);
     class CouldntOpenFile : public std::exception
     { 
         public:
             const char* what() const throw();
     };
     class BadDbLine : public std::exception
-    {
-        public:
-            const char *what() const throw();
-    };
-    class BadInput : public std::exception
     {
         public:
             const char *what() const throw();
