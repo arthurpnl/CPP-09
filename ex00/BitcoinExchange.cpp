@@ -105,19 +105,50 @@ static bool isValidDate(std::string date)
     return true;
 }
 
+static bool isValidValue(std::string &value, float &result, std::string &line)
+{
+    std::istringstream flux(value);
+
+    if (!(flux >> result && flux.eof()))
+    {
+        std::cerr << "Error: bad input => " << line << std::endl;
+        return false;
+    }
+    if (result < 0)
+    {
+        std::cerr << "Error: not a positive number." << std::endl;
+        return false;
+    }
+    if (result > 1000)
+    {
+        std::cerr << "Error: too large number." << std::endl;
+        return false;
+    }
+    return true;
+}
+
 void BitcoinExchange::evaluateInputLine(std::string line, size_t l_pos)
 {
     std::string date;
     std::string value;
-    //float value;
+    float v;
+
+    if (l_pos == std::string::npos)
+    {
+        std::cerr << "Error: bad input => " << line << std::endl;
+        return;
+    }
 
     date = line.substr(0, l_pos);
-    if (isValidDate(date))
+    value = line.substr(l_pos + 3);
+    if (!isValidDate(date))
     {
-        std::cout << "No problem" << std::endl;
+        std::cerr << "Error: bad input => " << line << std::endl;
+        return;
     }
-    else
-        std::cout << "Error" << std::endl;
+    if(!isValidValue(value, v, line))
+        return ;
+    std::cout << v << std::endl;
 }
 
 
